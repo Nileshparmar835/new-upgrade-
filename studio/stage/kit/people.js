@@ -133,6 +133,7 @@ function coatTex(c) {
   t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t;
 }
 
+const MOODM = { laugh: { shake: 1, lean: -0.1, tilt: 0.06 }, grin: { lean: -0.03 }, smug: { lean: -0.06, tilt: 0.08 }, panic: { trem: 1, lean: -0.05 }, fear: { trem: 0.8 }, sad: { lean: 0.12, nod: 0.16 }, surprise: { lean: -0.08 }, think: { tilt: -0.08, nod: 0.05 }, angry: { trem: 0.4, lean: 0.06 }, evil: { lean: 0.05, tilt: 0.06 } };
 const POSE = {
   rest: [[0.33, 0.86, 0.02], [0.36, 0.64, 0.07]],
   wave: [[0.43, 1.12, 0.05], [0.55, 1.45, 0.12]],
@@ -215,12 +216,20 @@ export class Person extends THREE.Group {
   /** t seconds; o: x,y,z,ry,s,mood,look,pose,right,left,walk,talk,tilt,turn,blink,lean,sit */
   set(t, o = {}) {
     this.visible = true;
-    this.position.set(o.x || 0, o.y || 0, o.z || 0); this.rotation.set(0, o.ry || 0, 0); this.scale.setScalar(o.s || 1);
     const w = o.walk || 0, ph = t * 11, seed = this.who.length;
-    const bob = Math.sin(t * 3.1 + seed) * 0.008 + w * Math.abs(Math.sin(ph)) * 0.045;
+    // ---- life layer: every character always moves with the words, the mood and the energy of the beat (no stiff stick figures)
+    const e = o.energy ?? 1, talking = o.talk ? 1 : 0, v = o.v ?? 9, mm = MOODM[o.mood || 'calm'] || {};
+    const act = talking ? 1 : 0.4 + 0.15 * e;                                   // narrated characters still act out the story
+    const emph = act * (0.5 + 0.5 * Math.sin(t * 5.4 + seed)) * (0.6 + 0.4 * Math.sin(t * 1.7 + seed * 2)); // slow pulses that follow speech rhythm
+    const shk = mm.shake ? Math.abs(Math.sin(t * 17 + seed)) : 0, trem = mm.trem ? Math.sin(t * 43 + seed) : 0;
+    const pop = (0.012 + 0.012 * e) * Math.exp(-v * 7) * Math.sin(v * 26);   // squash and stretch when a shot begins
+    this.position.set((o.x || 0) + trem * 0.006 * (mm.trem || 0) + Math.sin(t * 0.8 + seed) * 0.012 * (1 + e * 0.3) * (w ? 0 : 1), o.y || 0, o.z || 0); this.rotation.set(0, (o.ry || 0) + Math.sin(t * 0.7 + seed) * 0.03 * (w ? 0 : 1), 0);
+    const sc = o.s || 1; this.scale.set(sc * (1 - pop * 0.5), sc * (1 + pop), sc * (1 - pop * 0.5));
+    const bob = Math.sin(t * 3.1 + seed) * 0.008 + w * Math.abs(Math.sin(ph)) * 0.045 + shk * 0.03 + emph * 0.012 * e;
     const sit = o.sit ? 0.2 : 0;
-    this.upper.position.y = bob - sit; this.upper.rotation.set(o.lean || 0, 0, w * Math.sin(ph) * 0.03);
-    this.head.rotation.set((o.nod || 0), (o.turn || 0) + Math.sin(t * 1.3 + seed) * 0.025, (o.tilt || 0) + Math.sin(t * 2.2 + seed) * 0.018);
+    this.upper.position.y = bob - sit; this.upper.position.x = w ? 0 : Math.sin(t * 0.8 + seed) * 0.02 * (1 + e * 0.3);
+    this.upper.rotation.set((o.lean || 0) + (mm.lean || 0) + emph * 0.035 * e + Math.sin(t * 0.9 + seed) * 0.01, 0, w * Math.sin(ph) * 0.03 + Math.sin(t * 1.1 + seed) * 0.012 * (1 + e * 0.3) + (mm.tilt || 0) * 0.4 + shk * Math.sin(t * 17) * 0.05 + trem * 0.012 * (mm.trem || 0));
+    this.head.rotation.set((o.nod || 0) + (mm.nod || 0) + emph * 0.07 * e - shk * 0.08, (o.turn || 0) + Math.sin(t * 1.3 + seed) * 0.025 + Math.sin(t * 0.6 + seed) * 0.05 * (1 - 0.5 * talking), (o.tilt || 0) + (mm.tilt || 0) + Math.sin(t * 2.2 + seed) * 0.018 + Math.sin(t * 1.6 + seed) * 0.02 * act);
     const talk = o.talk ? Math.max(0, 0.45 + 0.55 * Math.sin(t * 24) * Math.sin(t * 7.3)) : 0;
     const blink = o.blink ?? (((t + seed * 0.43) % 2.9) < 0.1);
     this.face({ mood: o.mood, lx: o.lx, ly: o.ly, talk, blink: blink && !['surprise', 'panic', 'evil'].includes(o.mood), wink: o.wink, blush: o.blush, tear: o.tear, sweat: o.sweat });
@@ -238,6 +247,9 @@ export class Person extends THREE.Group {
       const wig = spec === 'wave' ? Math.sin(t * 13) * 0.1 : spec === 'clap' ? Math.abs(Math.sin(t * 14)) * 0.13 : spec === 'cheer' ? Math.sin(t * 12 + a.s) * 0.05 : Math.sin(t * 3.7 + a.s) * 0.008;
       const sh = V(a.s * 0.19, 1.07 + bob - sit, 0.02), el = V(a.s * P[0][0], P[0][1] + bob - sit, P[0][2] + sw * 0.4);
       const hd = V(a.s * (P[1][0] + (spec === 'wave' || spec === 'clap' ? wig : 0)), P[1][1] + bob - sit + (spec === 'wave' || spec === 'clap' ? 0 : wig), P[1][2] + sw);
+      if (spec === 'rest' || spec === 'hold') { const k = emph * (0.5 + 0.25 * e) * (talking ? 1 : 0.6); hd.y += 0.2 * k; hd.x += a.s * 0.03 * k * Math.sin(t * 3.1); hd.z += 0.12 * k; el.y += 0.1 * k; el.z += 0.04 * k; }
+      if (mm.trem) { hd.x += trem * 0.012 * (mm.trem || 0); hd.y += Math.sin(t * 37 + a.s) * 0.008 * (mm.trem || 0); }
+      if (mm.shake) { hd.y += shk * 0.05; el.y += shk * 0.03; }
       stick(a.a, sh, el); stick(a.b, el, hd); a.e.position.copy(el); a.h.position.copy(hd); a.h.scale.setScalar(1); a.a.scale.x = a.a.scale.z = a.b.scale.x = a.b.scale.z = 1;
     }
     return this;

@@ -45,7 +45,7 @@ export class Director {
       let ry = 0; const f = a.face;
       if (typeof f === 'number') ry = f; else if (f === 'move' && a._dx != null) ry = Math.atan2(a._dx, a._dz); else if (typeof f === 'string' && f !== 'cam' && where[f]) ry = Math.atan2(where[f].x - p.x, where[f].z - p.z); else if (Array.isArray(f)) ry = Math.atan2(f[0] - p.x, f[1] - p.z);
       P.set(t, { x: p.x, y: a.y || 0, z: p.z, ry, s: sz, mood: a.mood || 'calm', lx: a.look ? a.look[0] : 0, ly: a.look ? a.look[1] : 0, pose: a.pose || 'rest', right: a.right, left: a.left,
-        walk: a.walk ?? (p.moving ? 0.9 : 0), talk: a.talk, tilt: a.tilt, turn: a.turn, nod: a.nod, lean: a.lean, sit: a.sit, tear: a.tear == null ? undefined : a.tear * sat(v / 0.8), sweat: a.sweat, blush: a.blush, wink: a.wink, blink: a.blink });
+        walk: a.walk ?? (p.moving ? 0.9 : 0), talk: a.talk, tilt: a.tilt, turn: a.turn, nod: a.nod, lean: a.lean, sit: a.sit, energy: a.energy, v, shot: a.talk ? 1 : 0, tear: a.tear == null ? undefined : a.tear * sat(v / 0.8), sweat: a.sweat, blush: a.blush, wink: a.wink, blink: a.blink });
       people[a.id] = P; P.userData.sz = sz;
     }
     // props and overlays in the world

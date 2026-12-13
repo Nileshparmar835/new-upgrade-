@@ -2,6 +2,7 @@
 import { THREE, INK, tex, text, speckle, rng, std, glow, flat, toon, outline, mesh, box, cyl, ball, plane, group, halo, V } from '../lib.js';
 import { stage, extras, woodTex, checkTex, paperTex } from './world.js';
 import { PROPS, WALL_PROPS } from './props.js';
+import { buildWorld } from './worldgen.js';
 
 export const MOODS = { // hemi sky, hemi ground, hemi power, key colour, key power, background
   night: ['#c2c8ff', '#5c3a4c', 1.3, '#ffe0bc', 1.25, '#1a1535'], day: ['#fff4e0', '#a8886a', 1.9, '#fff0d0', 1.8, '#9fd0f0'],
@@ -40,6 +41,7 @@ const OUT = {
   roof: { ground: '#4a4a58', sky: 'dusk', props: [{ p: 'house', x: -5, z: -6, h: 5 }, { p: 'house', x: -2, z: -7, h: 6, color: '#4d6a8c' }, { p: 'house', x: 1.5, z: -6.5, h: 4.5, color: '#a06a48' }, { p: 'house', x: 5, z: -7, h: 6.5, color: '#5c4a80' }, { p: 'fence', x: 0, z: -1.8, n: 20 }] },
   yard: { ground: '#5a9a52', sky: 'day', props: [{ p: 'house', x: 0, z: -3.5, h: 3.2, w: 3.4 }, { p: 'fence', x: 0, z: -1.5, n: 18 }, { p: 'tree', x: -3.5, z: -2.5, color: '#3f9a55', color2: '#2f7d4f' }, { p: 'mailbox', x: 2.8, z: -1.0 }, { p: 'bush', x: -1.3, z: -2.0 }] },
   busstop: { ground: '#2c3052', sky: 'night', props: [{ p: 'busstop', x: -0.8, z: -1.0 }, { p: 'bench', x: 0.8, z: -1.1 }, { p: 'streetlamp', x: 2.4, z: -1.8 }, { p: 'house', x: -3, z: -4.0 }, { p: 'house', x: 1.5, z: -4.0, color: '#4d6a8c' }, { p: 'house', x: 5, z: -4.0, color: '#a06a48' }] },
+  vista: { ground: '#5f6b4c', sky: 'day', props: [] },
   woods: { ground: '#274a3a', sky: 'dark', props: [{ p: 'tree', x: -3, z: -1.5 }, { p: 'tree', x: -1, z: -3.0 }, { p: 'tree', x: 1.4, z: -2.0 }, { p: 'tree', x: 3.3, z: -3.4 }, { p: 'tree', x: -4.5, z: -4.0 }, { p: 'tree', x: 5, z: -5.0 }, { p: 'lantern', x: 0.2, z: 0.2 }] }
 };
 const dk = (hex, k) => '#' + new THREE.Color(hex).multiplyScalar(k).getHexString();
@@ -61,8 +63,9 @@ export function buildPlace(name, def = {}) {
   if (outdoor) {
     const ground = def.ground || base.ground; s.fog = time === 'day' ? new THREE.Fog(M[5], 12, 30) : new THREE.Fog(M[5], 7, 19);
     const road = tex(512, 512, (g) => { g.fillStyle = ground; g.fillRect(0, 0, 512, 512); const r = rng(40); for (let i = 0; i < 40; i++) { g.fillStyle = `rgba(150,180,255,${r() * 0.1})`; g.beginPath(); g.ellipse(r() * 512, r() * 512, 30 + r() * 70, 6 + r() * 12, 0, 0, 7); g.fill(); } speckle(g, 512, 512, 4000, 3, 0.08); }, [4, 4]);
-    plane(s, 24, 24, std('#ffffff', { map: road, rough: 0.5 }), 0, 0, 0, { rx: -Math.PI / 2 });
+    plane(s, def.world ? 46 : 24, def.world ? 46 : 24, std('#ffffff', { map: road, rough: 0.5 }), 0, 0, 0, { rx: -Math.PI / 2 });
     if (def.kind === 'street' || def.kind === 'busstop') box(s, 16, 0.12, 1.2, '#6c6a88', 0, 0.02, -2.5);
+    if (def.world) buildWorld(s, S, def.world, place);
     for (const o of (def.props || base.props)) place(o);
     if (def.rain || time === 'storm') { // rain streaks, driven by S.rain(t)
       const N = 650, bs = new Float32Array(N * 3), pos = new Float32Array(N * 6); const r = rng(91);

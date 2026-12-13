@@ -69,8 +69,8 @@ Narrator: Supertonic M1. Running time 67.95 s.
 31. 41.32s  clue medium
 32. 43.96s  storm wide
 33. 45.21s  storm medium
-34. 46.24s  storm wide
-35. 47.68s  fail close
+34. 46.24s  storm close
+35. 47.68s  fail medium
 36. 48.72s  fail insert
 37. 49.54s  fail low
 38. 50.61s  fail close

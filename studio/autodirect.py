@@ -143,6 +143,7 @@ def main(film_path, out='output'):
                     v = pickv((b.get('acts') or {}).get(i, {}).get(key), k) if (b.get('acts') or {}).get(i) else None
                     if v is not None: a[key] = v
                 if b.get('speaker') == i: a['talk'] = True
+                a['energy'] = energy  # drives body motion (nods, gestures, bounce) in studio/stage/kit/people.js
                 mv_spec = (b.get('move') or {}).get(i)
                 if mv_spec and k > mv_spec.get('chunk', 0): a.update(x=mv_spec['to'][0], z=mv_spec['to'][1], face=mv_spec.get('endFace', 'cam'))
                 if mv_spec and k == mv_spec.get('chunk', 0):
