@@ -7,7 +7,7 @@ Full decode passed. H.264 720x1280 30 fps, AAC 48000 Hz. Video 67.966667 s, audi
     Threshold: -24.2 LUFS
 
   Loudness range:
-    LRA:         2.1 LU
+    LRA:         2.2 LU
     Threshold: -34.2 LUFS
     LRA low:   -15.3 LUFS
     LRA high:  -13.1 LUFS

@@ -32,3 +32,11 @@ Default Kokoro (`voice.py`). Hindi/multilingual: Supertonic 3 via `"narrator": {
 7. Every film needs its own characters, places and props in film.json; do not reuse another film's cast and story.
 8. No on-screen "fiction"/disclaimer label unless the user asks. project/refs are study material only.
 9. Deliver: MP4 + numbered preview sheet (+ script, SRT, stems, frame archive if asked). Report real test results.
+
+## New topic = new video (standing instruction)
+When the user says "new topic", "naya video" or gives a topic, do the whole job without asking questions (ask one only if the topic is unclear):
+1. Research: current Shorts trends, docs/RicksClips-Research-2026-12.md, the topic bank; pick a TRUE, India-relatable story with a mocker and a physical payoff. Verify every fact in 2+ sources and write `episodes/<Name>/research.md` and `hooks.md` (10 first lines, choose one).
+2. Write the everyday Hinglish script (skill: ricks-style-hindi-script) and run `tools/supertonic_lint.py` and the script checker.
+3. Design a NEW unique world for this video from the script (docs/WorldDesign.md): own sky per place, backdrop, landmark prop, scattered props. Never reuse another episode's world.
+4. Voice (Supertonic Hindi, `pronounce` map for odd English words), direct, preview; review the storyboard image shot by shot; run `tools/frame_audit.py` and fix BLANK/CROWDED shots; add `move` blocking so characters walk in and act.
+5. Render (`make_video.py film.json --full`), check QA, sample frames from the final MP4, then commit and push to the user's repo. Report what is dramatised and what could not be checked (pronunciation by ear).

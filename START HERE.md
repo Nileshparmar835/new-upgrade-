@@ -51,3 +51,5 @@ README asks, and do not repost this package.
 - New finished Short: `episodes/Bridge-Jo-Ugaya-Jata-Hai/output/Bridge-Jo-Ugaya-Jata-Hai.mp4` (Hinglish, Supertonic Hindi, 68 s).
 - Scripts are now everyday Hinglish: English words in Latin, `studio/hinglish.py` handles their pronunciation.
 - Research: `docs/RicksClips-Research-2026-12.md`. Script skill: `.claude/skills/ricks-style-hindi-script/`.
+
+- World generator (unique world per video): docs/WorldDesign.md. Character motion and walking blocking: studio/stage/kit/people.js, `move` in docs/FilmSpec.md. Blank/crowded shot check: tools/frame_audit.py.
